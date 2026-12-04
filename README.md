@@ -1,6 +1,9 @@
-
-<!-- HEADER -->
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=112&color=0:000000,50:997A00,100:FFD700&section=header"/>
+<!-- ANIMATED HEADER -->
+<img
+  width="100%"
+  src="https://capsule-render.vercel.app/api?type=waving&height=130&color=0:000000,35:3D3000,70:997A00,100:FFD700&section=header"
+  alt="Header"
+/>
 
 <!-- INTRO -->
 <div align="center">
