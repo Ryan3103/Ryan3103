@@ -1,37 +1,51 @@
 
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="245" viewBox="0 0 760 245" fill="none">
-  <rect x="1" y="1" width="758" height="243" rx="10" fill="#080808" stroke="#FFD700" stroke-opacity="0.45"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="245" viewBox="0 0 760 245">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#997A00"/>
+      <stop offset="100%" stop-color="#FFD700"/>
+    </linearGradient>
+  </defs>
 
-  <!-- Terminal header -->
-  <path d="M1 42 H759" stroke="#FFD700" stroke-opacity="0.3"/>
-  <circle cx="23" cy="22" r="5" fill="#FFD700"/>
-  <circle cx="42" cy="22" r="5" fill="#FFD700" fill-opacity="0.55"/>
-  <circle cx="61" cy="22" r="5" fill="#FFD700" fill-opacity="0.25"/>
+  <rect width="760" height="245" rx="14" fill="#080808"/>
+  <rect x="1" y="1" width="758" height="243" rx="13"
+        fill="none" stroke="#FFD700" stroke-opacity=".35"/>
 
-  <text x="380" y="27" text-anchor="middle" fill="#FFD700" font-family="monospace" font-size="12" letter-spacing="2">ABOUT ME</text>
+  <rect x="1" y="1" width="758" height="38" rx="13" fill="#151515"/>
+  <circle cx="22" cy="20" r="5" fill="#FFD700"/>
+  <circle cx="40" cy="20" r="5" fill="#997A00"/>
+  <circle cx="58" cy="20" r="5" fill="#555555"/>
 
-  <!-- Introduction -->
-  <text x="32" y="78" fill="#FFD700" font-family="monospace" font-size="17" font-weight="bold">Hello, I'm Ryan Gabriel.</text>
-
-  <text x="32" y="108" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="13">
-    Information Systems student at PUC Minas and Systems Development
-  </text>
-  <text x="32" y="129" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="13">
-    Technician graduated from SENAI.
-  </text>
-
-  <text x="32" y="162" fill="#BDBDBD" font-family="Segoe UI, Arial, sans-serif" font-size="12">
-    Currently strengthening my programming foundations and exploring
-  </text>
-  <text x="32" y="181" fill="#BDBDBD" font-family="Segoe UI, Arial, sans-serif" font-size="12">
-    software development through practical projects and continuous learning.
+  <text x="380" y="25" text-anchor="middle"
+        fill="#AAAAAA" font-family="monospace" font-size="12">
+    ABOUT_ME.md
   </text>
 
-  <!-- Focus -->
-  <path d="M32 199 H728" stroke="#FFD700" stroke-opacity="0.25"/>
+  <text x="34" y="83" fill="url(#gold)"
+        font-family="monospace" font-size="22" font-weight="bold">
+    Building. Learning. Improving.
+  </text>
 
-  <text x="32" y="222" fill="#FFD700" font-family="monospace" font-size="11" font-weight="bold">FOCUS:</text>
-  <text x="100" y="222" fill="#FFFFFF" font-family="monospace" font-size="11">C#  •  OOP  •  SQL  •  Software Development</text>
+  <text x="34" y="119" fill="#FFFFFF"
+        font-family="Arial, sans-serif" font-size="14">
+    Interested in software development and problem-solving.
+  </text>
 
-  <text x="728" y="222" text-anchor="end" fill="#FFD700" font-family="monospace" font-size="10">ALWAYS LEARNING_</text>
+  <text x="34" y="144" fill="#AAAAAA"
+        font-family="Arial, sans-serif" font-size="14">
+    Focused on strengthening programming fundamentals,
+  </text>
+
+  <text x="34" y="166" fill="#AAAAAA"
+        font-family="Arial, sans-serif" font-size="14">
+    exploring new technologies and building practical projects.
+  </text>
+
+  <line x1="34" y1="187" x2="726" y2="187"
+        stroke="#FFD700" stroke-opacity=".25"/>
+
+  <text x="34" y="218" fill="#FFD700"
+        font-family="monospace" font-size="12" font-weight="bold">
+    FOCUS: C#  |  OOP  |  SQL  |  SOFTWARE DEVELOPMENT
+  </text>
 </svg>
