@@ -24,12 +24,6 @@
 
 <br/>
 
-<!-- ABOUT ME -->
-<div align="center">
-  <img src="profile/about.svg" width="100%" alt="About Me - Ryan Gabriel"/>
-</div>
-
-<br/>
 
 <hr/>
 
