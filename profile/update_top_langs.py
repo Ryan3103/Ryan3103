@@ -1,11 +1,14 @@
+```python
 from html import escape
 import json
 import os
+import urllib.error
 import urllib.request
 
 USERNAME = "Ryan3103"
 TOKEN = os.environ["GITHUB_TOKEN"]
 OUTPUT_PATH = "profile/top-langs.svg"
+
 TOP_N = 5
 TOTAL_WIDTH = 280
 
@@ -27,80 +30,137 @@ def api_get(url: str):
             "User-Agent": "GitHub-Actions-Top-Langs-Updater",
         },
     )
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+    except urllib.error.HTTPError as error:
+        details = error.read().decode("utf-8", errors="replace")
+        raise RuntimeError(
+            f"GitHub API error ({error.code}): {details}"
+        ) from error
+
+    except urllib.error.URLError as error:
+        raise RuntimeError(
+            f"Connection error: {error.reason}"
+        ) from error
 
 
-def fetch_all_repos() -> list[str]:
+def fetch_all_repos() -> list[dict]:
     repos = []
     page = 1
+
     while True:
         batch = api_get(
-            f"https://api.github.com/users/{USERNAME}/repos?type=owner&sort=updated&per_page=100&page={page}"
+            f"https://api.github.com/users/{USERNAME}/repos"
+            f"?type=owner&sort=updated&per_page=100&page={page}"
         )
+
         if not batch:
             break
+
         for repo in batch:
             if not repo.get("fork") and not repo.get("archived"):
-                repos.append(repo["name"])
+                repos.append(repo)
+
         if len(batch) < 100:
             break
+
         page += 1
+
     return repos
 
 
 def get_top_languages() -> list[dict]:
     totals: dict[str, int] = {}
-    for repo_name in fetch_all_repos():
-        langs = api_get(f"https://api.github.com/repos/{USERNAME}/{repo_name}/languages")
-        for lang, byte_count in langs.items():
-            totals[lang] = totals.get(lang, 0) + byte_count
+
+    repos = fetch_all_repos()
+
+    for repo in repos:
+        languages_url = (
+            f"https://api.github.com/repos/"
+            f"{USERNAME}/{repo['name']}/languages"
+        )
+
+        try:
+            languages = api_get(languages_url)
+
+        except RuntimeError as error:
+            print(f"Skipping {repo['name']}: {error}")
+            continue
+
+        for language, byte_count in languages.items():
+            totals[language] = totals.get(language, 0) + byte_count
 
     if not totals:
         return []
 
-    sorted_langs = sorted(totals.items(), key=lambda item: item[1], reverse=True)[:TOP_N]
-    total_bytes = sum(count for _, count in sorted_langs) or 1
+    sorted_langs = sorted(
+        totals.items(),
+        key=lambda item: item[1],
+        reverse=True
+    )[:TOP_N]
+
+    # Calculate percentages using ALL languages, not only the top five.
+    total_bytes = sum(totals.values()) or 1
 
     return [
         {
-            "name": lang,
+            "name": language,
             "pct": (byte_count / total_bytes) * 100,
-            "color": SHADES[idx % len(SHADES)],
+            "color": SHADES[index % len(SHADES)],
         }
-        for idx, (lang, byte_count) in enumerate(sorted_langs)
+        for index, (language, byte_count) in enumerate(sorted_langs)
     ]
 
 
 def build_svg(langs: list[dict]) -> str:
     if not langs:
         bar_segments = ""
-        lang_rows = '<text x="0" y="16" class="lang-pct">No public language data available</text>'
+        lang_rows = (
+            '<text x="0" y="16" class="lang-pct">'
+            'No public language data available'
+            '</text>'
+        )
+
     else:
         bar_parts = []
         current_x = 0.0
+
         for item in langs:
-            seg_w = max(4.0, (item["pct"] / 100.0) * TOTAL_WIDTH)
-            if current_x + seg_w > TOTAL_WIDTH:
-                seg_w = max(0.0, TOTAL_WIDTH - current_x)
-            if seg_w > 0:
-                bar_parts.append(
-                    f'<rect x="{current_x:.1f}" y="0" width="{seg_w:.1f}" height="8" rx="4" fill="{item["color"]}" />'
-                )
-                current_x += seg_w
+            segment_width = (
+                item["pct"] / 100.0
+            ) * TOTAL_WIDTH
+
+            if segment_width <= 0:
+                continue
+
+            bar_parts.append(
+                f'<rect x="{current_x:.2f}" y="0" '
+                f'width="{segment_width:.2f}" height="8" '
+                f'rx="2" fill="{item["color"]}" />'
+            )
+
+            current_x += segment_width
 
         row_parts = []
         line_height = 21
-        for idx, item in enumerate(langs):
-            y = idx * line_height + 12
+
+        for index, item in enumerate(langs):
+            y = index * line_height + 12
             safe_name = escape(item["name"])
-            pct_text = f"{item['pct']:.1f}%"
+            percentage = f'{item["pct"]:.1f}%'
+
             row_parts.append(
                 f'<g transform="translate(0, {y})">'
-                f'<circle cx="5" cy="-4" r="4.5" fill="{item["color"]}" />'
-                f'<text x="16" y="0" class="lang-name">{safe_name}</text>'
-                f'<text x="280" y="0" text-anchor="end" class="lang-pct">{pct_text}</text>'
-                f"</g>"
+                f'<circle cx="5" cy="-4" r="4.5" '
+                f'fill="{item["color"]}" />'
+                f'<text x="16" y="0" class="lang-name">'
+                f'{safe_name}</text>'
+                f'<text x="280" y="0" text-anchor="end" '
+                f'class="lang-pct">{percentage}</text>'
+                f'</g>'
             )
 
         bar_segments = "\n    ".join(bar_parts)
@@ -121,22 +181,20 @@ def build_svg(langs: list[dict]) -> str:
     .header {{
       font: 600 18px 'Segoe UI', Ubuntu, Sans-Serif;
       fill: #E6EDF3;
-      animation: fadeInAnimation 0.8s ease-in-out forwards;
     }}
+
     .lang-name {{
       font: 600 12.5px 'Segoe UI', Ubuntu, Sans-Serif;
       fill: #C9D1D9;
     }}
+
     .lang-pct {{
       font: 600 12px 'Segoe UI', Ubuntu, Sans-Serif;
       fill: #8B949E;
     }}
+
     .progress-bar-bg {{
       fill: #21262D;
-    }}
-    @keyframes fadeInAnimation {{
-      from {{ opacity: 0; }}
-      to {{ opacity: 1; }}
     }}
   </style>
 
@@ -156,7 +214,14 @@ def build_svg(langs: list[dict]) -> str:
   </g>
 
   <g transform="translate(25, 54)">
-    <rect x="0" y="0" width="280" height="8" rx="4" class="progress-bar-bg" />
+    <rect
+      x="0"
+      y="0"
+      width="280"
+      height="8"
+      rx="4"
+      class="progress-bar-bg"
+    />
     {bar_segments}
   </g>
 
@@ -169,12 +234,21 @@ def build_svg(langs: list[dict]) -> str:
 
 def main() -> None:
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    langs = get_top_languages()
-    output_svg = build_svg(langs)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-        f.write(output_svg)
-    print(f"Wrote {OUTPUT_PATH}: {[l['name'] for l in langs]}")
+
+    languages = get_top_languages()
+    output_svg = build_svg(languages)
+
+    with open(OUTPUT_PATH, "w", encoding="utf-8") as file:
+        file.write(output_svg)
+
+    print(f"Updated: {OUTPUT_PATH}")
+
+    for language in languages:
+        print(
+            f'{language["name"]}: {language["pct"]:.1f}%'
+        )
 
 
 if __name__ == "__main__":
     main()
+```
