@@ -32,7 +32,7 @@ def api_get(url: str):
     )
 
     try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
+        with urllib.request.urlopen(req, timeout=30) as resp:
             return json.loads(resp.read().decode("utf-8"))
 
     except urllib.error.HTTPError as error:
@@ -53,15 +53,22 @@ def fetch_all_repos() -> list[dict]:
 
     while True:
         batch = api_get(
-            f"https://api.github.com/users/{USERNAME}/repos"
-            f"?type=owner&sort=updated&per_page=100&page={page}"
+            "https://api.github.com/user/repos"
+            f"?visibility=all&affiliation=owner"
+            f"&sort=updated&per_page=100&page={page}"
         )
 
         if not batch:
             break
 
         for repo in batch:
-            if not repo.get("fork") and not repo.get("archived"):
+            owner = repo.get("owner", {}).get("login", "")
+
+            if (
+                owner.lower() == USERNAME.lower()
+                and not repo.get("fork")
+                and not repo.get("archived")
+            ):
                 repos.append(repo)
 
         if len(batch) < 100:
@@ -77,21 +84,25 @@ def get_top_languages() -> list[dict]:
 
     repos = fetch_all_repos()
 
+    print(f"Repositories found: {len(repos)}")
+
     for repo in repos:
         languages_url = (
             f"https://api.github.com/repos/"
-            f"{USERNAME}/{repo['name']}/languages"
+            f"{repo['full_name']}/languages"
         )
 
         try:
             languages = api_get(languages_url)
 
         except RuntimeError as error:
-            print(f"Skipping {repo['name']}: {error}")
+            print(f"Skipping {repo['full_name']}: {error}")
             continue
 
         for language, byte_count in languages.items():
-            totals[language] = totals.get(language, 0) + byte_count
+            totals[language] = (
+                totals.get(language, 0) + byte_count
+            )
 
     if not totals:
         return []
@@ -102,7 +113,7 @@ def get_top_languages() -> list[dict]:
         reverse=True
     )[:TOP_N]
 
-    # Calculate percentages using ALL languages, not only the top five.
+    # Percentages use all detected languages.
     total_bytes = sum(totals.values()) or 1
 
     return [
@@ -111,7 +122,8 @@ def get_top_languages() -> list[dict]:
             "pct": (byte_count / total_bytes) * 100,
             "color": SHADES[index % len(SHADES)],
         }
-        for index, (language, byte_count) in enumerate(sorted_langs)
+        for index, (language, byte_count)
+        in enumerate(sorted_langs)
     ]
 
 
@@ -120,7 +132,7 @@ def build_svg(langs: list[dict]) -> str:
         bar_segments = ""
         lang_rows = (
             '<text x="0" y="16" class="lang-pct">'
-            'No public language data available'
+            'No language data available'
             '</text>'
         )
 
