@@ -22,7 +22,7 @@ jobs:
 
       - name: Generate stats & top languages SVGs from GitHub API
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
         run: |
           set -e
           python -u profile/update_stats.py
