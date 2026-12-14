@@ -1,4 +1,4 @@
-```python
+
 from html import escape
 import json
 import os
@@ -263,4 +263,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-```
