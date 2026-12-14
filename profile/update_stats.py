@@ -1,6 +1,8 @@
+
 import json
 import os
 import urllib.request
+from datetime import date, timedelta
 
 USERNAME = "Ryan3103"
 TOKEN = os.environ["GITHUB_TOKEN"]
@@ -9,27 +11,65 @@ OUTPUT_PATH = "profile/github-stats.svg"
 QUERY = """
 query($login: String!) {
   user(login: $login) {
+    createdAt
+
     repositories(first: 100, ownerAffiliations: OWNER, isFork: false) {
       nodes {
         stargazerCount
       }
     }
-    contributionsCollection {
-      totalCommitContributions
-      restrictedContributionsCount
-    }
+
     pullRequests {
       totalCount
     }
+
     issues {
       totalCount
     }
-    repositoriesContributedTo(contributionTypes: [COMMIT, ISSUE, PULL_REQUEST, REPOSITORY]) {
+
+    repositoriesContributedTo(
+      contributionTypes: [COMMIT, ISSUE, PULL_REQUEST, REPOSITORY]
+    ) {
       totalCount
     }
   }
 }
 """
+
+COMMITS_QUERY = """
+query($login: String!, $from: DateTime!, $to: DateTime!) {
+  user(login: $login) {
+    contributionsCollection(from: $from, to: $to) {
+      totalCommitContributions
+    }
+  }
+}
+"""
+
+
+def graphql_request(query: str, variables: dict) -> dict:
+    req = urllib.request.Request(
+        "https://api.github.com/graphql",
+        data=json.dumps({
+            "query": query,
+            "variables": variables
+        }).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {TOKEN}",
+            "Content-Type": "application/json",
+            "User-Agent": "GitHub-Actions-Stats-Updater",
+        },
+    )
+
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        payload = json.loads(resp.read().decode("utf-8"))
+
+    if "errors" in payload:
+        raise RuntimeError(
+            f"GraphQL errors: {json.dumps(payload['errors'])}"
+        )
+
+    return payload
 
 
 def format_number(num: int) -> str:
@@ -40,6 +80,7 @@ def format_number(num: int) -> str:
 
 def calculate_rank(commits: int, prs: int, issues: int, stars: int) -> str:
     score = commits * 1 + prs * 4 + issues * 2 + stars * 10
+
     if score >= 2500:
         return "A+"
     if score >= 1800:
@@ -48,39 +89,87 @@ def calculate_rank(commits: int, prs: int, issues: int, stars: int) -> str:
         return "B+"
     if score >= 700:
         return "B"
+
     return "C+"
 
 
 def fetch_stats() -> dict:
-    req = urllib.request.Request(
-        "https://api.github.com/graphql",
-        data=json.dumps({"query": QUERY, "variables": {"login": USERNAME}}).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {TOKEN}",
-            "Content-Type": "application/json",
-            "User-Agent": "GitHub-Actions-Stats-Updater",
-        },
+    payload = graphql_request(
+        QUERY,
+        {"login": USERNAME}
     )
-
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        payload = json.loads(resp.read().decode("utf-8"))
-
-    if "errors" in payload:
-        raise RuntimeError(f"GraphQL errors: {json.dumps(payload['errors'])}")
 
     user = payload.get("data", {}).get("user")
-    if not user:
-        raise RuntimeError(f"User not found in response: {json.dumps(payload)}")
 
-    stars = sum(repo["stargazerCount"] for repo in user["repositories"]["nodes"])
-    commits = (
-        user["contributionsCollection"]["totalCommitContributions"]
-        + user["contributionsCollection"]["restrictedContributionsCount"]
+    if not user:
+        raise RuntimeError("GitHub user not found.")
+
+    # Total de commits desde a criação da conta.
+    account_created = date.fromisoformat(
+        user["createdAt"][:10]
     )
+
+    today = date.today()
+    commits = 0
+    period_start = account_created
+
+    while period_start <= today:
+        # Períodos de no máximo 365 dias.
+        period_end = min(
+            period_start + timedelta(days=364),
+            today
+        )
+
+        variables = {
+            "login": USERNAME,
+            "from": f"{period_start.isoformat()}T00:00:00Z",
+            "to": f"{period_end.isoformat()}T23:59:59Z",
+        }
+
+        commit_payload = graphql_request(
+            COMMITS_QUERY,
+            variables
+        )
+
+        commit_user = (
+            commit_payload.get("data", {}).get("user")
+        )
+
+        if not commit_user:
+            raise RuntimeError(
+                f"Could not retrieve commits from "
+                f"{period_start} to {period_end}."
+            )
+
+        period_commits = (
+            commit_user["contributionsCollection"]
+            ["totalCommitContributions"]
+        )
+
+        commits += period_commits
+
+        print(
+            f"Commits de {period_start} até "
+            f"{period_end}: {period_commits}"
+        )
+
+        period_start = period_end + timedelta(days=1)
+
+    stars = sum(
+        repo["stargazerCount"]
+        for repo in user["repositories"]["nodes"]
+    )
+
     prs = user["pullRequests"]["totalCount"]
     issues = user["issues"]["totalCount"]
     contribs = user["repositoriesContributedTo"]["totalCount"]
-    rank = calculate_rank(commits, prs, issues, stars)
+
+    rank = calculate_rank(
+        commits,
+        prs,
+        issues,
+        stars
+    )
 
     return {
         "stars_raw": stars,
@@ -88,11 +177,13 @@ def fetch_stats() -> dict:
         "prs_raw": prs,
         "issues_raw": issues,
         "contribs_raw": contribs,
+
         "stars": format_number(stars),
         "commits": format_number(commits),
         "prs": format_number(prs),
         "issues": format_number(issues),
         "contribs": format_number(contribs),
+
         "rank": rank,
     }
 
@@ -250,10 +341,13 @@ def build_svg(data: dict) -> str:
 
 def main() -> None:
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+
     data = fetch_stats()
     svg = build_svg(data)
+
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         f.write(svg)
+
     print(f"Wrote {OUTPUT_PATH}: {data}")
 
 
