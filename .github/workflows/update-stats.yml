@@ -1,9 +1,9 @@
-```yaml
+
 name: Generate GitHub Stats
 
 on:
   schedule:
-    - cron: '0 6 * * *' # Todos os dias às 06:00 UTC
+    - cron: '0 6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -12,6 +12,7 @@ permissions:
 jobs:
   stats:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -36,4 +37,3 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add profile/github-stats.svg profile/top-langs.svg profile/github-streak.svg
           git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update profile SVGs" && git push)
-```
