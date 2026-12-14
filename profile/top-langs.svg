@@ -1,199 +1,49 @@
-
-<svg
-  width="300"
-  height="190"
-  viewBox="0 0 300 190"
-  fill="none"
-  xmlns="http://www.w3.org/2000/svg"
-  role="img"
-  aria-labelledby="descId"
->
-  <title id="titleId">GitHub Language Statistics</title>
-  <desc id="descId">Most used programming languages</desc>
+<svg width="330" height="195" viewBox="0 0 330 195" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="topLangsTitleId">
+  <title id="topLangsTitleId">Ryan's Top Languages</title>
 
   <style>
     .header {
       font: 600 18px 'Segoe UI', Ubuntu, Sans-Serif;
-      fill: #FFD700;
+      fill: #E6EDF3;
       animation: fadeInAnimation 0.8s ease-in-out forwards;
     }
-
-    @supports(-moz-appearance: auto) {
-      .header { font-size: 15.5px; }
-    }
-
-    @keyframes slideInAnimation {
-      from { width: 0; }
-      to { width: calc(100% - 100px); }
-    }
-
-    @keyframes growWidthAnimation {
-      from { width: 0; }
-      to { width: 100%; }
-    }
-
-    .stat {
-      font: 600 14px 'Segoe UI', Ubuntu, "Helvetica Neue", Sans-Serif;
-      fill: #ffffff;
-    }
-
-    @supports(-moz-appearance: auto) {
-      .stat { font-size: 12px; }
-    }
-
-    .bold { font-weight: 700; }
-
     .lang-name {
-      font: 400 11px "Segoe UI", Ubuntu, Sans-Serif;
-      fill: #ffffff;
+      font: 600 12.5px 'Segoe UI', Ubuntu, Sans-Serif;
+      fill: #C9D1D9;
     }
-
-    .stagger {
-      opacity: 0;
-      animation: fadeInAnimation 0.3s ease-in-out forwards;
+    .lang-pct {
+      font: 600 12px 'Segoe UI', Ubuntu, Sans-Serif;
+      fill: #8B949E;
     }
-
-    #rect-mask rect {
-      animation: slideInAnimation 1s ease-in-out forwards;
+    .bar-bg {
+      fill: #21262D;
+      rx: 3;
     }
-
-    .lang-progress {
-      animation: growWidthAnimation 0.6s ease-in-out forwards;
+    .bar-fill {
+      fill: #C9D1D9;
+      rx: 3;
     }
-
-    .progress-background {
-      fill: #333333;
+    .progress-bar-bg {
+      fill: #21262D;
     }
-
-    @keyframes scaleInAnimation {
-      from { transform: translate(-5px, 5px) scale(0); }
-      to { transform: translate(-5px, 5px) scale(1); }
-    }
-
     @keyframes fadeInAnimation {
       from { opacity: 0; }
       to { opacity: 1; }
     }
   </style>
 
-  <defs></defs>
+  <rect x="0.5" y="0.5" rx="6" height="99%" stroke="#30363D" width="329" fill="#161B22" stroke-opacity="0.9" />
 
-  <!-- Fundo do cartão -->
-  <rect
-    data-testid="card-bg"
-    class="card-bg"
-    x="0.5"
-    y="0.5"
-    rx="4.5"
-    height="99%"
-    stroke="#FFD700"
-    width="299"
-    fill="#080808"
-    stroke-opacity="0.25"
-  />
-
-  <!-- Título -->
-  <g data-testid="card-title" transform="translate(25, 35)">
-    <text
-      x="0"
-      y="0"
-      class="header"
-      data-testid="header"
-    >Most Used Languages</text>
+  <g transform="translate(25, 35)">
+    <text x="0" y="0" class="header">Most Used Languages</text>
   </g>
 
-  <g data-testid="main-card-body" transform="translate(0, 55)">
-    <svg data-testid="lang-items" x="25">
+  <g transform="translate(25, 54)">
+    <rect x="0" y="0" width="280" height="8" rx="4" class="progress-bar-bg" />
+    {{BAR_SEGMENTS}}
+  </g>
 
-      <!-- Barra de linguagens -->
-      <mask id="rect-mask">
-        <rect x="0" y="0" width="250" height="8" fill="white" rx="5"/>
-      </mask>
-
-      <!-- HTML -->
-      <rect mask="url(#rect-mask)" class="lang-progress" x="0" y="0" width="77.54" height="8" fill="#E34C26"/>
-
-      <!-- Java -->
-      <rect mask="url(#rect-mask)" class="lang-progress" x="77.54" y="0" width="63.2" height="8" fill="#ED8B00"/>
-
-      <!-- CSS -->
-      <rect mask="url(#rect-mask)" class="lang-progress" x="140.74" y="0" width="47.47" height="8" fill="#663399"/>
-
-      <!-- C# -->
-      <rect mask="url(#rect-mask)" class="lang-progress" x="188.21" y="0" width="30.89" height="8" fill="#9B4F96"/>
-
-      <!-- JavaScript -->
-      <rect mask="url(#rect-mask)" class="lang-progress" x="219.1" y="0" width="24.77" height="8" fill="#F1E05A"/>
-
-      <!-- C++ -->
-      <rect mask="url(#rect-mask)" class="lang-progress" x="243.87" y="0" width="15.23" height="8" fill="#F34B7D"/>
-
-      <!-- TSQL -->
-      <rect mask="url(#rect-mask)" class="lang-progress" x="249.1" y="0" width="10.89" height="8" fill="#E38C00"/>
-
-      <!-- Primeira coluna -->
-      <g transform="translate(0, 25)">
-
-        <!-- HTML -->
-        <g class="stagger" style="animation-delay: 450ms">
-          <circle cx="5" cy="6" r="5" fill="#E34C26"/>
-          <text data-testid="lang-name" x="15" y="10" class="lang-name">HTML 31.02%</text>
-        </g>
-
-        <!-- Java -->
-        <g transform="translate(0, 25)">
-          <g class="stagger" style="animation-delay: 600ms">
-            <circle cx="5" cy="6" r="5" fill="#ED8B00"/>
-            <text data-testid="lang-name" x="15" y="10" class="lang-name">Java 25.28%</text>
-          </g>
-        </g>
-
-        <!-- CSS -->
-        <g transform="translate(0, 50)">
-          <g class="stagger" style="animation-delay: 750ms">
-            <circle cx="5" cy="6" r="5" fill="#663399"/>
-            <text data-testid="lang-name" x="15" y="10" class="lang-name">CSS 18.99%</text>
-          </g>
-        </g>
-
-        <!-- C# -->
-        <g transform="translate(0, 75)">
-          <g class="stagger" style="animation-delay: 900ms">
-            <circle cx="5" cy="6" r="5" fill="#9B4F96"/>
-            <text data-testid="lang-name" x="15" y="10" class="lang-name">C# 12.36%</text>
-          </g>
-        </g>
-
-      </g>
-
-      <!-- Segunda coluna -->
-      <g transform="translate(150, 0)">
-
-        <!-- JavaScript -->
-        <g transform="translate(0, 25)">
-          <g class="stagger" style="animation-delay: 450ms">
-            <circle cx="5" cy="6" r="5" fill="#F1E05A"/>
-            <text data-testid="lang-name" x="15" y="10" class="lang-name">JavaScript 9.91%</text>
-          </g>
-        </g>
-
-        <!-- C++ -->
-        <g transform="translate(0, 50)">
-          <g class="stagger" style="animation-delay: 600ms">
-            <circle cx="5" cy="6" r="5" fill="#F34B7D"/>
-            <text data-testid="lang-name" x="15" y="10" class="lang-name">C++ 2.09%</text>
-          </g>
-        </g>
-
-        <!-- TSQL -->
-        <g transform="translate(0, 75)">
-          <g class="stagger" style="animation-delay: 750ms">
-            <circle cx="5" cy="6" r="5" fill="#E38C00"/>
-            <text data-testid="lang-name" x="15" y="10" class="lang-name">TSQL 0.36%</text>
-          </g>
-        </g>
-
-      </g>
-    </svg>
+  <g transform="translate(25, 76)">
+    {{LANG_ROWS}}
   </g>
 </svg>
