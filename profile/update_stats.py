@@ -1,3 +1,4 @@
+```python
 import json
 import os
 import urllib.request
@@ -259,3 +260,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+```
