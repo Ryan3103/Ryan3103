@@ -78,16 +78,22 @@ def format_number(num: int) -> str:
     return str(num)
 
 
-def calculate_rank(commits: int, prs: int, issues: int, stars: int) -> str:
-    score = commits * 1 + prs * 4 + issues * 2 + stars * 10
 
-    if score >= 2500:
+def calculate_rank(commits: int, prs: int, issues: int, stars: int) -> str:
+    score = (
+        commits * 1
+        + prs * 5
+        + issues * 2
+        + stars * 2
+    )
+
+    if score >= 2000:
         return "A+"
-    if score >= 1800:
-        return "A"
     if score >= 1200:
-        return "B+"
+        return "A"
     if score >= 700:
+        return "B+"
+    if score >= 300:
         return "B"
 
     return "C+"
