@@ -8,6 +8,8 @@ USERNAME = "Ryan3103"
 TOKEN = os.environ["GITHUB_TOKEN"]
 OUTPUT_PATH = "profile/github-stats.svg"
 
+CIRCLE_CIRCUMFERENCE = 251.33
+
 QUERY = """
 query($login: String!) {
   user(login: $login) {
@@ -75,11 +77,16 @@ def graphql_request(query: str, variables: dict) -> dict:
 def format_number(num: int) -> str:
     if num >= 1000:
         return f"{num / 1000:.1f}k"
+
     return str(num)
 
 
-
-def calculate_rank(commits: int, prs: int, issues: int, stars: int) -> str:
+def calculate_rank(
+    commits: int,
+    prs: int,
+    issues: int,
+    stars: int
+) -> str:
     score = (
         commits * 1
         + prs * 5
@@ -99,6 +106,37 @@ def calculate_rank(commits: int, prs: int, issues: int, stars: int) -> str:
     return "C+"
 
 
+def calculate_rank_progress(score: int) -> float:
+    """
+    Calcula o progresso do círculo com base na pontuação.
+
+    C+: 0% até 25%
+    B:  25% até 50%
+    B+: 50% até 75%
+    A:  75% até 100%
+    A+: 100%
+    """
+
+    if score < 300:
+        progress = (score / 300) * 0.25
+
+    elif score < 700:
+        progress = 0.25 + ((score - 300) / 400) * 0.25
+
+    elif score < 1200:
+        progress = 0.50 + ((score - 700) / 500) * 0.25
+
+    elif score < 2000:
+        progress = 0.75 + ((score - 1200) / 800) * 0.25
+
+    else:
+        progress = 1.0
+
+    progress = max(0.0, min(progress, 1.0))
+
+    return CIRCLE_CIRCUMFERENCE * (1 - progress)
+
+
 def fetch_stats() -> dict:
     payload = graphql_request(
         QUERY,
@@ -110,7 +148,7 @@ def fetch_stats() -> dict:
     if not user:
         raise RuntimeError("GitHub user not found.")
 
-    # Total de commits desde a criação da conta.
+    # Commits desde a criação da conta.
     account_created = date.fromisoformat(
         user["createdAt"][:10]
     )
@@ -120,7 +158,6 @@ def fetch_stats() -> dict:
     period_start = account_created
 
     while period_start <= today:
-        # Períodos de no máximo 365 dias.
         period_end = min(
             period_start + timedelta(days=364),
             today
@@ -170,6 +207,13 @@ def fetch_stats() -> dict:
     issues = user["issues"]["totalCount"]
     contribs = user["repositoriesContributedTo"]["totalCount"]
 
+    score = (
+        commits * 1
+        + prs * 5
+        + issues * 2
+        + stars * 2
+    )
+
     rank = calculate_rank(
         commits,
         prs,
@@ -177,12 +221,19 @@ def fetch_stats() -> dict:
         stars
     )
 
+    rank_progress = calculate_rank_progress(score)
+
+    print(f"Pontuação total: {score}")
+    print(f"Rank atual: {rank}")
+    print(f"Progresso do círculo: {rank_progress:.2f}")
+
     return {
         "stars_raw": stars,
         "commits_raw": commits,
         "prs_raw": prs,
         "issues_raw": issues,
         "contribs_raw": contribs,
+        "score_raw": score,
 
         "stars": format_number(stars),
         "commits": format_number(commits),
@@ -191,6 +242,7 @@ def fetch_stats() -> dict:
         "contribs": format_number(contribs),
 
         "rank": rank,
+        "rank_progress": round(rank_progress, 2),
     }
 
 
@@ -242,7 +294,8 @@ def build_svg(data: dict) -> str:
     }}
     .rank-circle {{
       stroke: #C9D1D9;
-      stroke-dasharray: 250;
+      stroke-dasharray: {CIRCLE_CIRCUMFERENCE};
+      stroke-dashoffset: {CIRCLE_CIRCUMFERENCE};
       fill: none;
       stroke-width: 6;
       stroke-linecap: round;
@@ -252,8 +305,8 @@ def build_svg(data: dict) -> str:
       animation: rankAnimation 1s forwards ease-in-out;
     }}
     @keyframes rankAnimation {{
-      from {{ stroke-dashoffset: 251.33; }}
-      to {{ stroke-dashoffset: 190; }}
+      from {{ stroke-dashoffset: {CIRCLE_CIRCUMFERENCE}; }}
+      to {{ stroke-dashoffset: {data["rank_progress"]}; }}
     }}
     @keyframes scaleInAnimation {{
       from {{ transform: translate(-5px, 5px) scale(0); }}
