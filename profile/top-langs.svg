@@ -1,5 +1,13 @@
-<svg width="330" height="195" viewBox="0 0 330 195" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="topLangsTitleId">
-  <title id="topLangsTitleId">Ryan's Top Languages</title>
+<svg
+  width="330"
+  height="195"
+  viewBox="0 0 330 195"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  role="img"
+  aria-labelledby="topLangsTitleId"
+>
+  <title id="topLangsTitleId">Ryan3103's Top Languages</title>
 
   <style>
     .header {
@@ -15,14 +23,6 @@
       font: 600 12px 'Segoe UI', Ubuntu, Sans-Serif;
       fill: #8B949E;
     }
-    .bar-bg {
-      fill: #21262D;
-      rx: 3;
-    }
-    .bar-fill {
-      fill: #C9D1D9;
-      rx: 3;
-    }
     .progress-bar-bg {
       fill: #21262D;
     }
@@ -32,7 +32,16 @@
     }
   </style>
 
-  <rect x="0.5" y="0.5" rx="6" height="99%" stroke="#30363D" width="329" fill="#161B22" stroke-opacity="0.9" />
+  <rect
+    x="0.5"
+    y="0.5"
+    rx="6"
+    height="99%"
+    stroke="#30363D"
+    width="329"
+    fill="#161B22"
+    stroke-opacity="0.9"
+  />
 
   <g transform="translate(25, 35)">
     <text x="0" y="0" class="header">Most Used Languages</text>
@@ -40,10 +49,12 @@
 
   <g transform="translate(25, 54)">
     <rect x="0" y="0" width="280" height="8" rx="4" class="progress-bar-bg" />
-    {{BAR_SEGMENTS}}
+    <rect x="0.0" y="0" width="275.8" height="8" rx="4" fill="#E6EDF3" />
+    <rect x="275.8" y="0" width="4.2" height="8" rx="4" fill="#C9D1D9" />
   </g>
 
   <g transform="translate(25, 76)">
-    {{LANG_ROWS}}
+    <g transform="translate(0, 12)"><circle cx="5" cy="-4" r="4.5" fill="#E6EDF3" /><text x="16" y="0" class="lang-name">C#</text><text x="280" y="0" text-anchor="end" class="lang-pct">98.5%</text></g>
+    <g transform="translate(0, 33)"><circle cx="5" cy="-4" r="4.5" fill="#C9D1D9" /><text x="16" y="0" class="lang-name">Python</text><text x="280" y="0" text-anchor="end" class="lang-pct">1.5%</text></g>
   </g>
 </svg>
