@@ -30,10 +30,12 @@ query($login: String!) {
 }
 """
 
+
 def format_number(num: int) -> str:
     if num >= 1000:
         return f"{num / 1000:.1f}k"
     return str(num)
+
 
 def calculate_rank(commits: int, prs: int, issues: int, stars: int) -> str:
     score = commits * 1 + prs * 4 + issues * 2 + stars * 10
@@ -47,6 +49,7 @@ def calculate_rank(commits: int, prs: int, issues: int, stars: int) -> str:
         return "B"
     return "C+"
 
+
 def main():
     req = urllib.request.Request(
         "https://api.github.com/graphql",
@@ -54,14 +57,20 @@ def main():
         headers={
             "Authorization": f"Bearer {TOKEN}",
             "Content-Type": "application/json",
-            "User-Agent": "GitHub-Actions-Stats-Updater"
-        }
+            "User-Agent": "GitHub-Actions-Stats-Updater",
+        },
     )
 
-    with urllib.request.urlopen(req) as resp:
+    with urllib.request.urlopen(req, timeout=20) as resp:
         payload = json.loads(resp.read().decode("utf-8"))
 
-    user = payload["data"]["user"]
+    if "errors" in payload:
+        raise RuntimeError(f"GraphQL errors: {json.dumps(payload['errors'])}")
+
+    user = payload.get("data", {}).get("user")
+    if not user:
+        raise RuntimeError(f"User not found in response: {json.dumps(payload)}")
+
     stars = sum(repo["stargazerCount"] for repo in user["repositories"]["nodes"])
     commits = (
         user["contributionsCollection"]["totalCommitContributions"]
@@ -89,6 +98,9 @@ def main():
 
     with open("profile/github-stats.svg", "w", encoding="utf-8") as f:
         f.write(svg)
+
+    print(f"Updated github-stats.svg -> stars={stars}, commits={commits}, prs={prs}, issues={issues}, contribs={contribs}, rank={rank}")
+
 
 if __name__ == "__main__":
     main()
