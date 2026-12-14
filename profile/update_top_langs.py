@@ -64,17 +64,25 @@ def fetch_all_repos() -> list[dict]:
         for repo in batch:
             owner = repo.get("owner", {}).get("login", "")
 
-            if (
-                owner.lower() == USERNAME.lower()
-                and not repo.get("fork")
-                and not repo.get("archived")
-            ):
-                repos.append(repo)
+            if owner.lower() != USERNAME.lower():
+                continue
+
+            if repo.get("fork") or repo.get("archived"):
+                continue
+
+            repos.append(repo)
 
         if len(batch) < 100:
             break
 
         page += 1
+
+    public_count = sum(not repo["private"] for repo in repos)
+    private_count = sum(repo["private"] for repo in repos)
+
+    print(f"Public repositories: {public_count}")
+    print(f"Private repositories: {private_count}")
+    print(f"Total repositories: {len(repos)}")
 
     return repos
 
