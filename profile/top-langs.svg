@@ -59,9 +59,6 @@
     <rect x="162.55" y="0" width="40.90" height="8" rx="2" fill="#9BA3AE" />
     <rect x="203.45" y="0" width="33.81" height="8" rx="2" fill="#768390" />
     <rect x="237.26" y="0" width="32.93" height="8" rx="2" fill="#545D68" />
-    <rect x="270.19" y="0" width="6.17" height="8" rx="2" fill="#E6EDF3" />
-    <rect x="276.36" y="0" width="3.46" height="8" rx="2" fill="#C9D1D9" />
-    <rect x="279.82" y="0" width="0.18" height="8" rx="2" fill="#9BA3AE" />
   </g>
 
   <g transform="translate(25, 76)">
@@ -70,8 +67,5 @@
     <g transform="translate(0, 54)"><circle cx="5" cy="-4" r="4.5" fill="#9BA3AE" /><text x="16" y="0" class="lang-name">Java</text><text x="280" y="0" text-anchor="end" class="lang-pct">14.6%</text></g>
     <g transform="translate(0, 75)"><circle cx="5" cy="-4" r="4.5" fill="#768390" /><text x="16" y="0" class="lang-name">JavaScript</text><text x="280" y="0" text-anchor="end" class="lang-pct">12.1%</text></g>
     <g transform="translate(0, 96)"><circle cx="5" cy="-4" r="4.5" fill="#545D68" /><text x="16" y="0" class="lang-name">C#</text><text x="280" y="0" text-anchor="end" class="lang-pct">11.8%</text></g>
-    <g transform="translate(0, 117)"><circle cx="5" cy="-4" r="4.5" fill="#E6EDF3" /><text x="16" y="0" class="lang-name">C++</text><text x="280" y="0" text-anchor="end" class="lang-pct">2.2%</text></g>
-    <g transform="translate(0, 138)"><circle cx="5" cy="-4" r="4.5" fill="#C9D1D9" /><text x="16" y="0" class="lang-name">Python</text><text x="280" y="0" text-anchor="end" class="lang-pct">1.2%</text></g>
-    <g transform="translate(0, 159)"><circle cx="5" cy="-4" r="4.5" fill="#9BA3AE" /><text x="16" y="0" class="lang-name">TSQL</text><text x="280" y="0" text-anchor="end" class="lang-pct">0.1%</text></g>
   </g>
 </svg>
