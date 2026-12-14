@@ -1,4 +1,3 @@
-
 import json
 import os
 import urllib.request
@@ -9,6 +8,10 @@ TOKEN = os.environ["GITHUB_TOKEN"]
 OUTPUT_PATH = "profile/github-streak.svg"
 
 START_DATE = date(2026, 4, 7)
+
+SILVER = "#C0C0C0"
+BACKGROUND = "#080808"
+WHITE = "#FFFFFF"
 
 QUERY = """
 query($login: String!, $from: DateTime!, $to: DateTime!) {
@@ -104,7 +107,6 @@ def calculate_streaks(data: dict) -> dict:
         for item in days
     }
 
-    # Current streak: today, or yesterday if today has no contribution.
     current_end = today
 
     if not active_days.get(current_end, False):
@@ -122,7 +124,6 @@ def calculate_streaks(data: dict) -> dict:
 
         current_start += timedelta(days=1)
 
-    # Longest streak in the entire queried period.
     longest_streak = 0
     longest_start = None
     longest_end = None
@@ -147,25 +148,22 @@ def calculate_streaks(data: dict) -> dict:
             streak_count = 0
             streak_start = None
 
-    current_period = (
-        format_period(current_start, current_end)
-        if current_streak > 0
-        else "No active streak"
-    )
-
-    longest_period = (
-        format_period(longest_start, longest_end)
-        if longest_streak > 0
-        else "No streak yet"
-    )
-
     return {
         "total": data["total"],
         "current": current_streak,
-        "current_period": current_period,
+        "current_period": (
+            format_period(current_start, current_end)
+            if current_streak > 0
+            else "No active streak"
+        ),
         "longest": longest_streak,
-        "longest_period": longest_period,
+        "longest_period": (
+            format_period(longest_start, longest_end)
+            if longest_streak > 0
+            else "No streak yet"
+        ),
         "since": format_date(START_DATE),
+        "year": START_DATE.year,
     }
 
 
@@ -190,69 +188,64 @@ def build_svg(data: dict) -> str:
     </mask>
   </defs>
 
-  <rect width="495" height="195" rx="4.5" fill="#080808"/>
+  <rect width="495" height="195" rx="4.5" fill="{BACKGROUND}"/>
 
   <g clip-path="url(#streak-card-clip)">
 
     <line x1="165" y1="28" x2="165" y2="170"
-      stroke="#FFD700" stroke-width="1" opacity="0.25"/>
+      stroke="{SILVER}" stroke-width="1" opacity="0.25"/>
 
     <line x1="330" y1="28" x2="330" y2="170"
-      stroke="#FFD700" stroke-width="1" opacity="0.25"/>
+      stroke="{SILVER}" stroke-width="1" opacity="0.25"/>
 
-    <!-- Total Contributions -->
     <g text-anchor="middle">
-      <text x="82.5" y="80" fill="#ffffff"
+      <text x="82.5" y="80" fill="{WHITE}"
         font-family="Segoe UI, Ubuntu, sans-serif"
         font-size="28" font-weight="700">{data["total"]}</text>
 
-      <text x="82.5" y="116" fill="#ffffff"
+      <text x="82.5" y="116" fill="{WHITE}"
         font-family="Segoe UI, Ubuntu, sans-serif"
         font-size="14">Total Contributions</text>
 
-      <text x="82.5" y="146" fill="#ffffff"
+      <text x="82.5" y="146" fill="{SILVER}"
         font-family="Segoe UI, Ubuntu, sans-serif"
-        font-size="12">Since {data["since"]}, 2026</text>
+        font-size="12">Since {data["since"]}, {data["year"]}</text>
     </g>
 
-    <!-- Current Streak -->
     <g text-anchor="middle">
-
       <circle cx="247.5" cy="71" r="40"
-        fill="none" stroke="#FFD700"
+        fill="none" stroke="{SILVER}"
         stroke-width="5" mask="url(#streak-ring-mask)"/>
 
-      <!-- Flame -->
       <path
         d="M 1.5 0.67 C 1.5 0.67 2.24 3.32 2.24 5.47 C 2.24 7.53 0.89 9.2 -1.17 9.2 C -3.23 9.2 -4.79 7.53 -4.79 5.47 L -4.76 5.11 C -6.78 7.51 -8 10.62 -8 13.99 C -8 18.41 -4.42 22 0 22 C 4.42 22 8 18.41 8 13.99 C 8 8.6 5.41 3.79 1.5 0.67 Z"
         transform="translate(247.5 19.5) scale(0.9)"
-        fill="#FFD700"
+        fill="{SILVER}"
       />
 
-      <text x="247.5" y="80" fill="#ffffff"
+      <text x="247.5" y="80" fill="{WHITE}"
         font-family="Segoe UI, Ubuntu, sans-serif"
         font-size="28" font-weight="700">{data["current"]}</text>
 
-      <text x="247.5" y="140" fill="#FFD700"
+      <text x="247.5" y="140" fill="{SILVER}"
         font-family="Segoe UI, Ubuntu, sans-serif"
         font-size="14" font-weight="700">Current Streak</text>
 
-      <text x="247.5" y="166" fill="#ffffff"
+      <text x="247.5" y="166" fill="{WHITE}"
         font-family="Segoe UI, Ubuntu, sans-serif"
         font-size="12">{data["current_period"]}</text>
     </g>
 
-    <!-- Longest Streak -->
     <g text-anchor="middle">
-      <text x="412.5" y="80" fill="#ffffff"
+      <text x="412.5" y="80" fill="{WHITE}"
         font-family="Segoe UI, Ubuntu, sans-serif"
         font-size="28" font-weight="700">{data["longest"]}</text>
 
-      <text x="412.5" y="116" fill="#ffffff"
+      <text x="412.5" y="116" fill="{WHITE}"
         font-family="Segoe UI, Ubuntu, sans-serif"
         font-size="14">Longest Streak</text>
 
-      <text x="412.5" y="146" fill="#ffffff"
+      <text x="412.5" y="146" fill="{SILVER}"
         font-family="Segoe UI, Ubuntu, sans-serif"
         font-size="12">{data["longest_period"]}</text>
     </g>
@@ -261,7 +254,7 @@ def build_svg(data: dict) -> str:
 
   <rect x="0.5" y="0.5" width="494" height="194"
     rx="4" fill="none"
-    stroke="#FFD700" stroke-opacity="0.25"/>
+    stroke="{SILVER}" stroke-opacity="0.25"/>
 </svg>
 """
 
