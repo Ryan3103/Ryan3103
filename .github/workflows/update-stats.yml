@@ -1,9 +1,10 @@
+```yaml
 name: Generate GitHub Stats
 
 on:
   schedule:
     - cron: '0 6 * * *' # Todos os dias às 06:00 UTC
-  workflow_dispatch:    # Botão manual na aba Actions
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -20,17 +21,19 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Generate stats & top languages SVGs from GitHub API
+      - name: Generate GitHub Stats, Top Languages & Streak
         env:
           GITHUB_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
         run: |
           set -e
           python -u profile/update_stats.py
           python -u profile/update_top_langs.py
+          python -u profile/update_streak.py
 
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add profile/github-stats.svg profile/top-langs.svg
+          git add profile/github-stats.svg profile/top-langs.svg profile/github-streak.svg
           git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update profile SVGs" && git push)
+```
