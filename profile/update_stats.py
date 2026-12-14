@@ -3,7 +3,7 @@ import os
 import urllib.request
 
 USERNAME = "Ryan3103"
-TOKEN = os.environ["GITHUB_TOKEN"]
+TOKEN = os.environ["GH_STATS_TOKEN"]
 OUTPUT_PATH = "profile/github-stats.svg"
 
 QUERY = """
