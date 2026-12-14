@@ -9,7 +9,7 @@ USERNAME = "Ryan3103"
 TOKEN = os.environ["GITHUB_TOKEN"]
 OUTPUT_PATH = "profile/top-langs.svg"
 
-TOP_N = 5
+TOP_N = 8
 TOTAL_WIDTH = 280
 
 SHADES = [
