@@ -74,7 +74,7 @@
     <g text-anchor="middle">
 
       <text x="82.5" y="80" class="stat-value">
-        915
+        916
       </text>
 
       <text x="82.5" y="116" class="stat">
@@ -107,7 +107,7 @@
       />
 
       <text x="247.5" y="80" class="stat-value">
-        1
+        2
       </text>
 
       <text x="247.5" y="140" class="stat" font-weight="700">
@@ -115,7 +115,7 @@
       </text>
 
       <text x="247.5" y="166" class="detail">
-        Dec 14
+        Dec 14 - Dec 15
       </text>
 
     </g>
