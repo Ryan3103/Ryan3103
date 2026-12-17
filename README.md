@@ -86,7 +86,7 @@
   </p>
 
   <p>
-    <img width="450" src="profile/streak.svg" alt="GitHub Streak"/>
+    <img width="450" src="profile/github-streak.svg" alt="GitHub Streak"/>
   </p>
 </div>
 
