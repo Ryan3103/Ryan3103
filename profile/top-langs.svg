@@ -54,11 +54,11 @@
       rx="4"
       class="progress-bar-bg"
     />
-    <rect x="0.00" y="0" width="102.69" height="8" rx="2" fill="#E6EDF3" />
-    <rect x="102.69" y="0" width="59.62" height="8" rx="2" fill="#C9D1D9" />
-    <rect x="162.31" y="0" width="40.84" height="8" rx="2" fill="#9BA3AE" />
-    <rect x="203.15" y="0" width="33.76" height="8" rx="2" fill="#768390" />
-    <rect x="236.92" y="0" width="32.88" height="8" rx="2" fill="#545D68" />
+    <rect x="0.00" y="0" width="102.66" height="8" rx="2" fill="#E6EDF3" />
+    <rect x="102.66" y="0" width="59.61" height="8" rx="2" fill="#C9D1D9" />
+    <rect x="162.27" y="0" width="40.83" height="8" rx="2" fill="#9BA3AE" />
+    <rect x="203.10" y="0" width="33.76" height="8" rx="2" fill="#768390" />
+    <rect x="236.86" y="0" width="32.94" height="8" rx="2" fill="#545D68" />
   </g>
 
   <g transform="translate(25, 76)">
@@ -66,6 +66,6 @@
     <g transform="translate(0, 33)"><circle cx="5" cy="-4" r="4.5" fill="#C9D1D9" /><text x="16" y="0" class="lang-name">CSS</text><text x="280" y="0" text-anchor="end" class="lang-pct">21.3%</text></g>
     <g transform="translate(0, 54)"><circle cx="5" cy="-4" r="4.5" fill="#9BA3AE" /><text x="16" y="0" class="lang-name">Java</text><text x="280" y="0" text-anchor="end" class="lang-pct">14.6%</text></g>
     <g transform="translate(0, 75)"><circle cx="5" cy="-4" r="4.5" fill="#768390" /><text x="16" y="0" class="lang-name">JavaScript</text><text x="280" y="0" text-anchor="end" class="lang-pct">12.1%</text></g>
-    <g transform="translate(0, 96)"><circle cx="5" cy="-4" r="4.5" fill="#545D68" /><text x="16" y="0" class="lang-name">C#</text><text x="280" y="0" text-anchor="end" class="lang-pct">11.7%</text></g>
+    <g transform="translate(0, 96)"><circle cx="5" cy="-4" r="4.5" fill="#545D68" /><text x="16" y="0" class="lang-name">C#</text><text x="280" y="0" text-anchor="end" class="lang-pct">11.8%</text></g>
   </g>
 </svg>
